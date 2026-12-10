@@ -68,7 +68,7 @@ export default function App() {
             {showChrome && (
               <div className="topbar">
                 <span className="brand">
-                  <Heart /> Crew<b>NOW</b>
+                  <Heart /> <span>Crew<b>NOW</b></span>
                 </span>
                 <span className="topbar-icons">
                   <Bell size={20} aria-label="Notifications" />
