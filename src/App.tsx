@@ -46,7 +46,7 @@ export default function App() {
       items: ITEMS,
       topics: TOPICS,
       topic: "home",
-      email: "nordfeltkel@gmail.com",
+      email: "kelnordfelt@gmail.com",
       trigger: [askDesk.current!, askPhone.current!],
     });
     guide.current = g;
