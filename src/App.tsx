@@ -1,5 +1,8 @@
-import { useState } from "react";
-import { Bell, Settings, WifiOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bell, Info, MessageCircleQuestionMark, Settings, WifiOff, X } from "lucide-react";
+import { createGuide, type Guide } from "./guide/guide";
+import "./guide/guide.css";
+import { ITEMS, TOPICS } from "./guide-data";
 import { TabBar, type Tab } from "./components/TabBar";
 import { NOTES, type ScreenId } from "./notes";
 import { Home } from "./screens/Home";
@@ -31,13 +34,75 @@ export default function App() {
   const [poolFull, setPoolFull] = useState(false);
   const [submitted, setSubmitted] = useState<Candidate | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
+  const askDesk = useRef<HTMLButtonElement>(null);
+  const askPhone = useRef<HTMLButtonElement>(null);
+  const about = useRef<HTMLDialogElement>(null);
+  const guide = useRef<Guide | null>(null);
+
+  useEffect(() => {
+    const g = createGuide({
+      page: "crewnow-demo",
+      title: "CrewNow",
+      items: ITEMS,
+      topics: TOPICS,
+      topic: "home",
+      email: "nordfeltkel@gmail.com",
+      trigger: [askDesk.current!, askPhone.current!],
+    });
+    guide.current = g;
+    return () => g.destroy();
+  }, []);
+  useEffect(() => guide.current?.setTopic(screen), [screen]);
 
   const go = (s: ScreenId) => setScreen(s);
+  const restart = () => { setSubmitted(null); setScreen("home"); };
   const note = NOTES[screen];
   const showChrome = screen !== "prompt" && screen !== "review";
 
   return (
     <div className="stage">
+      <div className="mbar">
+        <button className="mbar-title" onClick={() => about.current?.showModal()} aria-haspopup="dialog">
+          <span>CrewNow</span> <small>concept demo</small> <Info size={16} aria-hidden="true" />
+        </button>
+        <button className="mbar-ask" ref={askPhone}>
+          <MessageCircleQuestionMark size={18} aria-hidden="true" /> Ask about this
+        </button>
+      </div>
+
+      <dialog className="about" ref={about} aria-labelledby="about-h" onClick={(e) => e.target === e.currentTarget && about.current?.close()}>
+        <div className="about-in">
+          <div className="about-top">
+            <p className="eyebrow">Interactive concept demo · Stanford online course capstone</p>
+            <button className="about-x" onClick={() => about.current?.close()} aria-label="Close"><X size={18} /></button>
+          </div>
+          <h2 id="about-h">CrewNow</h2>
+          <p className="lede">
+            Human-led, explainable AI scheduling for flight attendants at a major US airline. The AI narrows the
+            options and explains the rules; the crew member makes every decision.
+          </p>
+          <p className="about-label">Try an edge case</p>
+          <div className="demo-controls" role="group" aria-label="Demo controls">
+            <label className="switch">
+              <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} />
+              <span>Simulate offline</span>
+            </label>
+            <label className="switch">
+              <input type="checkbox" checked={poolFull} onChange={(e) => setPoolFull(e.target.checked)} />
+              <span>Giveaway pool full</span>
+            </label>
+          </div>
+          <div className="about-actions">
+            <button className="about-primary" onClick={() => about.current?.close()}>Back to the app</button>
+            <button className="link-btn" onClick={() => { restart(); about.current?.close(); }}>Restart demo</button>
+          </div>
+          <p className="about-foot">
+            Concept work by Kelli Nordfelt. Fictional data; no real airline systems, contract clauses or crew
+            information. <a href="https://kellinordfelt.com">kellinordfelt.com</a>
+          </p>
+        </div>
+      </dialog>
+
       <header className="stage-head">
         <div>
           <p className="eyebrow">Interactive concept demo · Stanford online course capstone</p>
@@ -56,7 +121,7 @@ export default function App() {
             <input type="checkbox" checked={poolFull} onChange={(e) => setPoolFull(e.target.checked)} />
             <span>Giveaway pool full</span>
           </label>
-          <button className="link-btn" onClick={() => { setSubmitted(null); setScreen("home"); }}>
+          <button className="link-btn" onClick={restart}>
             Restart demo
           </button>
         </div>
@@ -120,6 +185,9 @@ export default function App() {
               ))}
             </ul>
             {note.tryIt && <p className="try">Try it: {note.tryIt}</p>}
+            <button className="ask-notes" ref={askDesk}>
+              <MessageCircleQuestionMark size={18} aria-hidden="true" /> Ask about this screen
+            </button>
           </div>
         </aside>
       </div>
